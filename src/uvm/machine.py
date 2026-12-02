@@ -1,7 +1,7 @@
 """Стековая УВМ с раздельной памятью кода и целочисленных данных."""
 
 from .codec import decode_one
-from .instructions import CONSTANT_LIMIT, LOAD, READ, WRITE
+from .instructions import CONSTANT_LIMIT, LOAD, READ, WRITE, NOT
 
 MEMORY_SIZE = CONSTANT_LIMIT
 WRITE_OPERANDS = 2
@@ -19,6 +19,7 @@ class Machine:
         self.stack = []
         self.pc = 0
         self.handlers = {LOAD: self.load, READ: self.read, WRITE: self.write}
+        self.handlers[NOT] = self.bitwise_not
 
     def require(self, count):
         """Проверить глубину стека до изменения состояния команды."""
@@ -48,6 +49,11 @@ class Machine:
         value = self.stack.pop()
         self.stack.pop()
         self.memory[address] = value
+
+    def bitwise_not(self, instruction):
+        """Заменить вершину стека целочисленным побитовым отрицанием."""
+        self.require(1)
+        self.stack[-1] = ~self.stack[-1]
 
     def run(self):
         """Читать, декодировать и исполнять команды по очереди."""
