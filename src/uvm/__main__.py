@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from .assembler import parse_source
+from .codec import encode
 
 
 def parser():
@@ -19,12 +20,16 @@ def parser():
 
 
 def assemble(args):
-    """Этап 1: разобрать источник, в тестовом режиме вывести поля."""
+    """Транслировать CSV, записать бинарный файл и вывести его размер."""
+    if args.input.resolve() == args.output.resolve():
+        raise ValueError("исходный и выходной файлы должны различаться")
     program = parse_source(args.input.read_text(encoding="utf-8-sig"))
+    code = encode(program)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_bytes(code)
     if args.test:
-        for instruction in program:
-            print(instruction.fields())
-    print(f"Команд: {len(program)}")
+        print(", ".join(f"0x{value:02X}" for value in code))
+    print(f"Размер: {len(code)} байт")
 
 
 def main(argv=None):
